@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aturan Pembulatan Angka Penting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .page {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .main-box {
+            background-color: #410445;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+        }
+        .menu-button {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 2px solid transparent;
+            width: 100%;
+            text-align: center;
+        }
+        .menu-button:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border-color: rgba(255, 255, 255, 0.7);
+        }
+        .back-button {
+            background-color: #333;
+            color: white;
+        }
+        .back-button:hover {
+             background-color: #444;
+        }
+        /* 3D Logo */
+        .logo-3d {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            perspective: 1000px;
+        }
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-30deg) rotateY(-45deg);
+            animation: rotateCube 15s infinite linear;
+        }
+        .face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #AF47D2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #E26EE5;
+            text-shadow: 0 0 10px #E26EE5;
+        }
+        .front  { transform: rotateY(0deg) translateZ(50px); }
+        .back   { transform: rotateY(180deg) translateZ(50px); }
+        .right  { transform: rotateY(90deg) translateZ(50px); }
+        .left   { transform: rotateY(-90deg) translateZ(50px); }
+        .top    { transform: rotateX(90deg) translateZ(50px); }
+        .bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+        @keyframes rotateCube {
+            from { transform: rotateX(-30deg) rotateY(-45deg) rotateZ(0deg); }
+            to { transform: rotateX(-30deg) rotateY(-45deg) rotateZ(360deg); }
+        }
+
+        /* Content Card */
+        .content-card {
+            background-color: #2c2c54;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .content-card h3 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #00CAFF;
+        }
+        .content-card p, .content-card li {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+         .content-card .example {
+            background-color: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid #00CAFF;
+        }
+         .content-card .example strong {
+            color: #fff;
+        }
+
+        /* Quiz 3 Styles */
+        .quiz-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: #2c2c54;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .quiz-option {
+            background-color: #474787;
+            border: 2px solid transparent;
+        }
+        .quiz-option:hover {
+            background-color: #AF47D2;
+            border-color: #E26EE5;
+        }
+        .quiz-option.correct {
+            background-color: #06D001 !important;
+            border-color: #9BEC00 !important;
+            animation: pulseCorrect 0.5s;
+        }
+        .quiz-option.incorrect {
+            background-color: #d32f2f !important;
+            border-color: #ff6b6b !important;
+             animation: shakeIncorrect 0.5s;
+        }
+
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shakeIncorrect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 2.5s forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .notification.correct {
+            background-color: #2ecc71;
+            box-shadow: 0 0 15px #2ecc71;
+        }
+        .notification.incorrect {
+            background-color: #e74c3c;
+            box-shadow: 0 0 15px #e74c3c;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <!-- Landing Page -->
+    <div id="landing-page" class="page active p-4">
+        <div class="main-box" style="background-color: #410445;">
+            <div class="logo-3d">
+                <div class="cube">
+                    <div class="face front">F</div>
+                    <div class="face back">S</div>
+                    <div class="face right">K</div>
+                    <div class="face left">A</div>
+                    <div class="face top">!</div>
+                    <div class="face bottom"></div>
+                </div>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 tracking-wide">ATURAN PEMBULATAN ANGKA PENTING</h1>
+            <p class="text-lg text-gray-300 mb-8">desain by Pak Fadli</p>
+            <button onclick="showPage('home-page')" class="menu-button bg-purple-600 hover:bg-purple-700">Masuk</button>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page p-4">
+        <div class="w-full max-w-md space-y-4">
+            <h2 class="text-3xl font-bold text-center mb-6">Menu Utama</h2>
+            <button onclick="showPage('rule1-page')" class="menu-button" style="background-color: #A5158C;">Menu Aturan Pembulatan 1</button>
+            <button onclick="showPage('rule2-page')" class="menu-button" style="background-color: #E26EE5;">Menu Aturan Pembulatan 2</button>
+            <button onclick="showPage('rule3-page')" class="menu-button" style="background-color: #AF47D2;">Menu Aturan Pembulatan 3</button>
+            <button onclick="showPage('landing-page')" class="menu-button back-button mt-6">Kembali ke Halaman Utama</button>
+        </div>
+    </div>
+
+    <!-- Rule 1 Page -->
+    <div id="rule1-page" class="page p-4">
+        <div class="w-full max-w-md space-y-4">
+            <h2 class="text-3xl font-bold text-center mb-6">Aturan Pembulatan 1</h2>
+            <button onclick="showPage('materi1-content')" class="menu-button" style="background-color: #00CAFF;">Materi</button>
+            <button onclick="showPage('quiz1-content')" class="menu-button" style="background-color: #0065F8;">Latihan Soal</button>
+            <button onclick="showPage('home-page')" class="menu-button back-button mt-6">Kembali ke Menu Utama</button>
+        </div>
+    </div>
+
+    <!-- Materi 1 Content -->
+    <div id="materi1-content" class="page p-4">
+        <div class="content-card">
+            <h3 style="color: #00CAFF;">Aturan 1: Angka Lebih dari 5</h3>
+            <p>Jika digit di sebelah kanan <strong>lebih dari 5</strong>, tambahkan 1 pada digit sebelumnya.</p>
+            
+            <div class="example" style="border-left-color: #00CAFF;">
+                <p><strong>Contoh 1:</strong> Hasil pengukuran panjang suatu meja adalah 4,376 m. Bulatkan menjadi 3 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka terakhir (6) > 5, maka angka sebelumnya (7) ditambah 1. Hasilnya <strong>4,38 m</strong>.</p>
+            </div>
+            <div class="example" style="border-left-color: #00CAFF;">
+                <p><strong>Contoh 2:</strong> Hasil pengukuran tegangan listrik adalah 12,947 V. Bulatkan menjadi 4 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka terakhir (7) > 5, maka angka sebelumnya (4) ditambah 1. Hasilnya <strong>12,95 V</strong>.</p>
+            </div>
+             <div class="example" style="border-left-color: #00CAFF;">
+                <p><strong>Contoh 3:</strong> Hasil pengukuran massa benda adalah 0,6789 kg. Bulatkan menjadi 3 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka terakhir (9) > 5, maka angka sebelumnya (8) ditambah 1. Hasilnya <strong>0,679 kg</strong>.</p>
+            </div>
+             <div class="example" style="border-left-color: #00CAFF;">
+                <p><strong>Contoh 4:</strong> Hasil pengukuran waktu reaksi adalah 8,7632 s. Bulatkan menjadi 2 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka yang akan dibulatkan adalah 6 (> 5), maka angka sebelumnya (7) ditambah 1. Hasilnya <strong>8,8 s</strong>.</p>
+            </div>
+        </div>
+        <button onclick="showPage('rule1-page')" class="menu-button back-button mt-8 w-full max-w-xs">Kembali</button>
+    </div>
+
+    <!-- Quiz 1 Content -->
+    <div id="quiz1-content" class="page p-4">
+        <div class="text-center max-w-xl">
+             <h2 class="text-3xl font-bold mb-6">Latihan Soal Aturan 1</h2>
+             <p class="mb-8">Klik tombol di bawah untuk memulai kuis. Kuis akan terbuka di tab browser baru.</p>
+             <a href="https://wayground.com/embed/quiz/68f65894c369b81bf5ee7051" target="_blank" class="menu-button inline-block w-auto" style="background-color: #0065F8;">Mulai Kuis</a>
+             <button onclick="showPage('rule1-page')" class="menu-button back-button mt-8 w-full max-w-xs block mx-auto">Kembali</button>
+        </div>
+    </div>
+
+    <!-- Rule 2 Page -->
+    <div id="rule2-page" class="page p-4">
+        <div class="w-full max-w-md space-y-4">
+            <h2 class="text-3xl font-bold text-center mb-6">Aturan Pembulatan 2</h2>
+            <button onclick="showPage('materi2-content')" class="menu-button" style="background-color: #FF0080;">Materi</button>
+            <button onclick="showPage('quiz2-content')" class="menu-button" style="background-color: #FF5580;">Latihan Soal</button>
+            <button onclick="showPage('home-page')" class="menu-button back-button mt-6">Kembali ke Menu Utama</button>
+        </div>
+    </div>
+    
+    <!-- Materi 2 Content -->
+    <div id="materi2-content" class="page p-4">
+        <div class="content-card">
+            <h3 style="color: #FF0080;">Aturan 2: Angka Kurang dari 5</h3>
+            <p>Jika digit di sebelah kanan <strong>kurang dari 5</strong>, hilangkan saja digit tersebut dan digit-digit sesudahnya.</p>
+            
+            <div class="example" style="border-left-color: #FF0080;">
+                <p><strong>Contoh 1:</strong> Hasil pengukuran panjang sebuah meja adalah 23,42 m. Bulatkan menjadi 3 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka terakhir (2) < 5, maka angka tersebut dihilangkan. Hasilnya <strong>23,4 m</strong>.</p>
+            </div>
+            <div class="example" style="border-left-color: #FF0080;">
+                <p><strong>Contoh 2:</strong> Hasil pengukuran waktu reaksi siswa adalah 7,134 s. Bulatkan menjadi 3 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka terakhir (4) < 5, maka angka tersebut dihilangkan. Hasilnya <strong>7,13 s</strong>.</p>
+            </div>
+            <div class="example" style="border-left-color: #FF0080;">
+                <p><strong>Contoh 3:</strong> Hasil pengukuran massa sebuah benda adalah 0,04627 kg. Bulatkan menjadi 2 angka penting.</p>
+                <p><strong>Jawaban:</strong> Angka yang akan dibulatkan adalah 2 (< 5), maka angka tersebut dihilangkan. Hasilnya <strong>0,046 kg</strong>.</p>
+            </div>
+        </div>
+        <button onclick="showPage('rule2-page')" class="menu-button back-button mt-8 w-full max-w-xs">Kembali</button>
+    </div>
+
+     <!-- Quiz 2 Content -->
+    <div id="quiz2-content" class="page p-4">
+        <div class="text-center max-w-xl">
+             <h2 class="text-3xl font-bold mb-6">Latihan Soal Aturan 2</h2>
+             <p class="mb-8">Klik tombol di bawah untuk memulai kuis. Kuis akan terbuka di tab browser baru.</p>
+             <a href="https://wayground.com/embed/quiz/68f6624aadbf25de9b598064" target="_blank" class="menu-button inline-block w-auto" style="background-color: #FF5580;">Mulai Kuis</a>
+             <button onclick="showPage('rule2-page')" class="menu-button back-button mt-8 w-full max-w-xs block mx-auto">Kembali</button>
+        </div>
+    </div>
+
+    <!-- Rule 3 Page -->
+    <div id="rule3-page" class="page p-4">
+        <div class="w-full max-w-md space-y-4">
+            <h2 class="text-3xl font-bold text-center mb-6">Aturan Pembulatan 3</h2>
+            <button onclick="showPage('materi3-content')" class="menu-button" style="background-color: #06D001;">Materi</button>
+            <button onclick="showPage('quiz3-start-screen')" class="menu-button" style="background-color: #9BEC00;">Latihan Soal</button>
+            <button onclick="showPage('home-page')" class="menu-button back-button mt-6">Kembali ke Menu Utama</button>
+        </div>
+    </div>
+
+     <!-- Materi 3 Content -->
+    <div id="materi3-content" class="page p-4">
+        <div class="content-card">
+            <h3 style="color: #06D001;">Aturan 3: Angka Tepat 5</h3>
+            <p>Jika digit yang akan dibulatkan adalah <strong>tepat 5</strong>, lihat digit sebelumnya:</p>
+            <ul class="list-disc list-inside space-y-2">
+                <li>Jika digit sebelumnya <strong>ganjil</strong>, bulatkan ke atas (tambah 1).</li>
+                <li>Jika digit sebelumnya <strong>genap</strong>, bulatkan ke bawah (dihilangkan).</li>
+            </ul>
+            
+            <div class="example" style="border-left-color: #06D001;">
+                <p><strong>Contoh 1:</strong> 12,35 cm menjadi 3 angka penting.</p>
+                <p><strong>Jawaban:</strong> Digit sebelum 5 adalah 3 (ganjil) → dibulatkan ke atas. Hasil: <strong>12,4 cm</strong>.</p>
+            </div>
+            <div class="example" style="border-left-color: #06D001;">
+                <p><strong>Contoh 2:</strong> 6,75 cm menjadi 2 angka penting.</p>
+                <p><strong>Jawaban:</strong> Digit sebelum 5 adalah 7 (ganjil) → dibulatkan ke atas. Hasil: <strong>6,8 cm</strong>.</p>
+            </div>
+             <div class="example" style="border-left-color: #06D001;">
+                <p><strong>Contoh 3:</strong> 8,250 g menjadi 2 angka penting.</p>
+                <p><strong>Jawaban:</strong> Digit sebelum 5 adalah 2 (genap) → dibulatkan ke bawah. Hasil: <strong>8,2 g</strong>.</p>
+            </div>
+             <div class="example" style="border-left-color: #06D001;">
+                <p><strong>Contoh 4:</strong> 4,65 s menjadi 2 angka penting.</p>
+                <p><strong>Jawaban:</strong> Digit sebelum 5 adalah 6 (genap) → dibulatkan ke bawah. Hasil: <strong>4,6 s</strong>.</p>
+            </div>
+        </div>
+        <button onclick="showPage('rule3-page')" class="menu-button back-button mt-8 w-full max-w-xs">Kembali</button>
+    </div>
+
+    <!-- Quiz 3 Start Screen -->
+    <div id="quiz3-start-screen" class="page p-4">
+        <div class="quiz-container text-center">
+            <h2 class="text-3xl font-bold mb-4">Latihan Soal Aturan 3</h2>
+            <p class="text-gray-300 mb-8">Isi data diri Anda sebelum memulai kuis.</p>
+            <div class="space-y-4 max-w-sm mx-auto">
+                <input type="text" id="studentName" placeholder="Nama Murid" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-2 focus:ring-green-400 focus:outline-none">
+                <input type="text" id="studentClass" placeholder="Kelas" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 focus:ring-2 focus:ring-green-400 focus:outline-none">
+            </div>
+            <button onclick="startQuiz3()" class="menu-button mt-8 inline-block w-auto" style="background-color: #9BEC00;">Mulai Kuis</button>
+             <button onclick="showPage('rule3-page')" class="menu-button back-button mt-4 block mx-auto w-auto max-w-xs">Kembali</button>
+        </div>
+    </div>
+
+    <!-- Quiz 3 Container -->
+    <div id="quiz3-container" class="page p-4">
+        <div class="quiz-container">
+            <div class="flex justify-between items-center mb-6">
+                 <h2 class="text-2xl font-bold text-green-400">Soal <span id="question-number">1</span>/10</h2>
+                 <div class="text-lg font-semibold">Skor: <span id="score">0</span></div>
+            </div>
+            <p id="question-text" class="text-xl mb-8 min-h-[6rem]"></p>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz 3 Results -->
+    <div id="quiz3-results" class="page p-4">
+        <div class="quiz-container text-center">
+            <h2 class="text-4xl font-bold text-green-400 mb-4">Kuis Selesai!</h2>
+            <p class="text-xl mb-2">Berikut adalah hasilmu, <span id="resultStudentName" class="font-bold"></span>.</p>
+            <div class="bg-gray-800 p-6 rounded-lg my-8 max-w-md mx-auto space-y-4">
+                <div class="flex justify-between text-lg"><span class="text-gray-400">Jumlah Benar:</span> <span id="correct-count" class="font-bold text-green-400">0</span></div>
+                <div class="flex justify-between text-lg"><span class="text-gray-400">Jumlah Salah:</span> <span id="wrong-count" class="font-bold text-red-400">0</span></div>
+                <hr class="border-gray-600">
+                <div class="flex justify-between text-2xl font-bold"><span class="text-gray-300">Total Nilai:</span> <span id="final-score" class="text-yellow-400">0</span></div>
+            </div>
+            <p class="text-lg text-yellow-300 bg-yellow-900/50 p-3 rounded-lg">Jangan lupa screenshot hasilnya!</p>
+            <button onclick="showPage('home-page')" class="menu-button back-button mt-8 inline-block w-auto">Kembali ke Menu Utama</button>
+        </div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+        }
+
+        // Quiz 3 Logic
+        const quizData = [
+            { question: "Hasil pengukuran panjang kawat adalah 7,85 cm. Ubah hasil pengukuran tersebut menjadi 2 angka penting.", options: ["7,9 cm", "7,8 cm", "8,0 cm", "7,0 cm", "8,5 cm"], answer: "7,8 cm" },
+            { question: "Hasil pengukuran waktu adalah 2,45 s. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["2,3 s", "2,5 s", "2,6 s", "2,0 s", "2,4 s"], answer: "2,4 s" },
+            { question: "Hasil pengukuran massa benda adalah 9,75 g. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["9,7 g", "9,6 g", "10,0 g", "9,8 g", "9,5 g"], answer: "9,8 g" },
+            { question: "Hasil pengukuran suhu air adalah 5,65°C. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["5,7°C", "5,6°C", "6,0°C", "5,5°C", "5,8°C"], answer: "5,6°C" },
+            { question: "Hasil pengukuran panjang benda adalah 3,35 cm. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["3,5 cm", "3,3 cm", "3,4 cm", "3,2 cm", "3,0 cm"], answer: "3,4 cm" },
+            { question: "Hasil pengukuran kecepatan adalah 12,65 m/s. Ubah hasil pengukuran menjadi 3 angka penting.", options: ["12,6 m/s", "12,7 m/s", "12,5 m/s", "12,8 m/s", "13,0 m/s"], answer: "12,6 m/s" },
+            { question: "Hasil pengukuran gaya adalah 8,95 N. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["8,9 N", "9,0 N", "9,1 N", "8,8 N", "9,5 N"], answer: "9,0 N" },
+            { question: "Hasil pengukuran arus listrik adalah 4,85 A. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["4,7 A", "4,9 A", "5,0 A", "4,8 A", "4,6 A"], answer: "4,8 A" },
+            { question: "Hasil pengukuran volume adalah 6,35 mL. Ubah hasil pengukuran menjadi 2 angka penting.", options: ["6,3 mL", "6,5 mL", "6,4 mL", "6,0 mL", "7,0 mL"], answer: "6,4 mL" },
+            { question: "Hasil pengukuran panjang tali adalah 14,25 cm. Ubah hasil pengukuran menjadi 3 angka penting.", options: ["14,2 cm", "14,3 cm", "14,0 cm", "15,0 cm", "13,0 cm"], answer: "14,2 cm" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+
+        const questionText = document.getElementById('question-text');
+        const questionNumber = document.getElementById('question-number');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreDisplay = document.getElementById('score');
+        
+        function startQuiz3() {
+            const studentName = document.getElementById('studentName').value;
+            if (!studentName) {
+                alert('Silakan masukkan nama Anda!');
+                return;
+            }
+            document.getElementById('resultStudentName').textContent = studentName;
+
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            scoreDisplay.textContent = score;
+
+            showPage('quiz3-container');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            questionNumber.textContent = currentQuestionIndex + 1;
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('menu-button', 'quiz-option');
+                button.onclick = (e) => selectAnswer(e, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(event, selectedButton) {
+            const selectedAnswer = event.target.textContent;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+            const options = optionsContainer.querySelectorAll('.quiz-option');
+
+            // Disable all options
+            options.forEach(opt => opt.disabled = true);
+
+            if (selectedAnswer === correctAnswer) {
+                score += 10;
+                correctAnswers++;
+                selectedButton.classList.add('correct');
+                showNotification('Jawaban Benar! 🎉', 'correct');
+            } else {
+                wrongAnswers++;
+                selectedButton.classList.add('incorrect');
+                showNotification('Jawaban Salah! 😥', 'incorrect');
+                // Highlight the correct answer
+                 options.forEach(opt => {
+                    if(opt.textContent === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                 });
+            }
+            scoreDisplay.textContent = score;
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000); // Wait 2 seconds before next question
+        }
+
+        function showResults() {
+            document.getElementById('correct-count').textContent = correctAnswers;
+            document.getElementById('wrong-count').textContent = wrongAnswers;
+            document.getElementById('final-score').textContent = score;
+            showPage('quiz3-results');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+    </script>
+
+</body>
+</html>
